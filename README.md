@@ -1,0 +1,2 @@
+# Fullus
+Catatan keuangan harian
