@@ -109,7 +109,13 @@
                     </svg>
                 </div>
                 <div class="min-w-0">
-                    <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">Fullus</h1>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight truncate">Fullus</h1>
+                        <span id="headerOnlineBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 shrink-0">
+                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                            Lokal
+                        </span>
+                    </div>
                     <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-none hidden sm:block">Catatan Keuangan Harian</p>
                 </div>
             </div>
@@ -124,6 +130,10 @@
                 <button type="button" id="headerResetBtn" title="Reset Semua Data" aria-label="Reset Semua Data" class="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/70 text-rose-600 dark:text-rose-400 border border-rose-200/70 dark:border-rose-800/60 text-xs sm:text-sm font-semibold transition">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Reset</span>
+                </button>
+                <button type="button" id="logoutBtn" title="Keluar Akun" aria-label="Keluar Akun" class="hidden items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-semibold transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Keluar</span>
                 </button>
             </div>
         </div>
@@ -577,6 +587,41 @@
                             Setiap transaksi yang masuk dari webhook WhatsApp ke ID Akun ini akan otomatis muncul di Riwayat Transaksi secara real-time.
                         </p>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Kelola Kategori & Metode Pembayaran -->
+    <div id="manageMetaModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="manageMetaTitle">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
+                <h3 id="manageMetaTitle" class="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    <i data-lucide="tags" class="w-4 h-4 text-indigo-600 dark:text-indigo-400"></i>
+                    Kelola Kategori &amp; Metode
+                </h3>
+                <button type="button" data-close-modal="manageMetaModal" aria-label="Tutup" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="x" class="w-5 h-5 pointer-events-none"></i>
+                </button>
+            </div>
+
+            <div class="px-5 pt-4 shrink-0">
+                <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-800">
+                    <button type="button" id="metaTabCategory" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Kategori</button>
+                    <button type="button" id="metaTabPayment" class="py-2 rounded-lg text-xs sm:text-sm font-semibold transition">Metode Pembayaran</button>
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto flex-1 space-y-3">
+                <!-- Panel Kategori -->
+                <div id="metaCategoryPanel" class="space-y-3">
+                    <div class="flex gap-2">
+                        <select id="metaCategoryType" class="px-2.5 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <option value="expense">Pengeluaran</option>
+                            <option value="income">Pemasukan</option>
+                        </select>
+                        <input type="text" id="newCategoryInput" placeholder="Nama kategori baru..." maxlength="40" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <button type="button" id="addCategoryBtn" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shrink-0">Tambah</button>
                     </div>
                     <div>
                         <div class="flex items-center justify-between mb-1.5">
@@ -796,74 +841,465 @@
     <!-- Toast Container -->
     <div id="toastContainer" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] flex flex-col items-end gap-2 pointer-events-none"></div>
 
-    <!-- Sinkronisasi Online (Real-Time) -->
+    <!-- Layar Login & Daftar (Auth Gate) -->
+    <div id="authGateModal" class="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-gradient-to-br from-indigo-700 via-indigo-600 to-violet-700 overflow-y-auto">
+        <div class="w-full max-w-md bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl shadow-2xl p-6 sm:p-8 text-white space-y-6">
+            <div class="flex flex-col items-center text-center space-y-2">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 border border-white/30 shadow-lg flex items-center justify-center">
+                    <svg class="w-12 h-12" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="authGold" x1="16" y1="10" x2="44" y2="52" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#FDE68A" />
+                                <stop offset="50%" stop-color="#F59E0B" />
+                                <stop offset="100%" stop-color="#D97706" />
+                            </linearGradient>
+                            <linearGradient id="authGlass" x1="14" y1="12" x2="46" y2="38" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#67E8F9" stop-opacity="0.95" />
+                                <stop offset="55%" stop-color="#60A5FA" stop-opacity="0.88" />
+                                <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.9" />
+                            </linearGradient>
+                            <linearGradient id="authWallet" x1="24" y1="30" x2="50" y2="50" gradientUnits="userSpaceOnUse">
+                                <stop offset="0%" stop-color="#38BDF8" />
+                                <stop offset="100%" stop-color="#7C3AED" />
+                            </linearGradient>
+                        </defs>
+                        <circle cx="38" cy="29" r="9" fill="url(#authGold)" stroke="#FEF3C7" stroke-width="1.4" />
+                        <text x="38" y="32.8" text-anchor="middle" font-size="11" font-weight="800" fill="#92400E" font-family="Plus Jakarta Sans, sans-serif">$</text>
+                        <rect x="24" y="33" width="24" height="17" rx="4.5" fill="url(#authWallet)" stroke="#E0E7FF" stroke-width="1.2" />
+                        <path d="M40 39H50V44H40C38.6193 44 37.5 42.8807 37.5 41.5C37.5 40.1193 38.6193 39 40 39Z" fill="#60A5FA" stroke="#E0E7FF" stroke-width="1" />
+                        <circle cx="41.2" cy="41.5" r="1.5" fill="#FDE68A" />
+                        <path d="M18 50V19C18 14.5 21.5 11 26 11H45L41 18H27C25 18 24 19 24 21V28H37L34 34H24V50H18Z" fill="url(#authGold)" />
+                        <path d="M15 47V20C15 14 20 9.5 26 9.5H42C41 14 37 16.5 31 16.5H24C22.2 16.5 21 17.7 21 19.5V27.5H34C32.8 31.2 29.5 33.5 25 33.5H21V47H15Z" fill="url(#authGlass)" />
+                    </svg>
+                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight">Fullus</h2>
+                <p class="text-xs sm:text-sm text-indigo-100">Masuk atau daftar untuk mengelola catatan keuangan Anda</p>
+            </div>
+
+            <!-- Tab Login / Daftar -->
+            <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-white/15 border border-white/15">
+                <button type="button" id="authTabLogin" class="py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition">Masuk</button>
+                <button type="button" id="authTabRegister" class="py-2 rounded-lg text-sm font-semibold text-white/85 hover:bg-white/10 transition">Daftar</button>
+            </div>
+
+            <div id="authErrorBox" class="hidden rounded-xl bg-rose-500/25 border border-rose-300/40 px-3.5 py-2.5 text-xs text-rose-100 font-medium"></div>
+            <div id="authSuccessBox" class="hidden rounded-xl bg-emerald-500/25 border border-emerald-300/40 px-3.5 py-2.5 text-xs text-emerald-100 font-medium"></div>
+
+            <!-- Form Login -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginEmail" class="block text-xs font-semibold text-indigo-100 mb-1">Email</label>
+                    <input type="email" id="loginEmail" required autocomplete="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="loginPassword" class="text-xs font-semibold text-indigo-100">Kata Sandi</label>
+                        <button type="button" id="forgotPasswordBtn" class="text-[11px] font-semibold text-indigo-100 hover:text-white underline transition">Lupa kata sandi?</button>
+                    </div>
+                    <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="Masukkan kata sandi" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <button type="submit" id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 font-bold text-sm shadow-sm transition">Masuk ke Aplikasi</button>
+            </form>
+
+            <!-- Form Lupa Kata Sandi -->
+            <form id="forgotPasswordForm" class="hidden space-y-4">
+                <p class="text-xs text-indigo-100 leading-relaxed">
+                    Masukkan email yang terdaftar. Kami akan mengirimkan tautan untuk mengatur ulang kata sandi Anda (atau langsung reset untuk akun lokal).
+                </p>
+                <div>
+                    <label for="forgotEmail" class="block text-xs font-semibold text-indigo-100 mb-1">Email Terdaftar</label>
+                    <input type="email" id="forgotEmail" required autocomplete="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <div id="forgotLocalNewPassWrap" class="hidden">
+                    <label for="forgotNewPassword" class="block text-xs font-semibold text-indigo-100 mb-1">Kata Sandi Baru (Akun Lokal)</label>
+                    <input type="password" id="forgotNewPassword" minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <button type="submit" id="forgotSubmitBtn" class="w-full py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 font-bold text-sm shadow-sm transition">Kirim Reset Kata Sandi</button>
+                <button type="button" id="backToLoginBtn" class="w-full py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition">Kembali ke Halaman Masuk</button>
+            </form>
+
+            <!-- Form Daftar -->
+            <form id="registerForm" class="hidden space-y-4">
+                <div>
+                    <label for="registerName" class="block text-xs font-semibold text-indigo-100 mb-1">Nama Lengkap</label>
+                    <input type="text" id="registerName" required autocomplete="name" placeholder="Nama Anda" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <div>
+                    <label for="registerEmail" class="block text-xs font-semibold text-indigo-100 mb-1">Email</label>
+                    <input type="email" id="registerEmail" required autocomplete="email" placeholder="nama@email.com" class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                </div>
+                <div>
+                    <label for="registerPassword" class="block text-xs font-semibold text-indigo-100 mb-1">Kata Sandi</label>
+                    <div class="relative">
+                        <input type="password" id="registerPassword" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter" class="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-white/95 border border-white/20 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-white/80">
+                        <button type="button" id="toggleRegisterPasswordBtn" aria-label="Lihat kata sandi" title="Lihat kata sandi" class="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-indigo-700 hover:bg-indigo-50 transition">
+                            <i data-lucide="eye" id="toggleRegisterPasswordIcon" class="w-4 h-4 pointer-events-none"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" id="registerSubmitBtn" class="w-full py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-indigo-700 font-bold text-sm shadow-sm transition">Daftar Sekarang</button>
+            </form>
+
+            <button type="button" id="guestContinueBtn" class="w-full py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-xs font-semibold text-white transition">
+                Lanjutkan sebagai Tamu
+            </button>
+        </div>
+    </div>
+
+    <!-- Sinkronisasi Online (Real-Time) & Autentikasi -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, updateProfile, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const badge = document.getElementById('cloudStatusBadge');
         const uidInput = document.getElementById('cloudUserIdInput');
+        const authModal = document.getElementById('authGateModal');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const authTabLogin = document.getElementById('authTabLogin');
+        const authTabRegister = document.getElementById('authTabRegister');
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const forgotPasswordForm = document.getElementById('forgotPasswordForm');
+        const forgotPasswordBtn = document.getElementById('forgotPasswordBtn');
+        const backToLoginBtn = document.getElementById('backToLoginBtn');
+        const authErrorBox = document.getElementById('authErrorBox');
+        const authSuccessBox = document.getElementById('authSuccessBox');
+        const guestContinueBtn = document.getElementById('guestContinueBtn');
+
+        let appId = 'default-app-id';
+        let auth = null;
+        let db = null;
+        let unsubscribeCloud = null;
+
+        const showAuthError = (msg) => {
+            if (authSuccessBox) authSuccessBox.classList.add('hidden');
+            if (!authErrorBox) return;
+            authErrorBox.textContent = msg;
+            authErrorBox.classList.remove('hidden');
+        };
+
+        const hideAuthError = () => {
+            if (authSuccessBox) {
+                authSuccessBox.textContent = '';
+                authSuccessBox.classList.add('hidden');
+            }
+            if (!authErrorBox) return;
+            authErrorBox.textContent = '';
+            authErrorBox.classList.add('hidden');
+        };
+
+        const showAuthSuccess = (msg) => {
+            if (authErrorBox) authErrorBox.classList.add('hidden');
+            if (!authSuccessBox) return;
+            authSuccessBox.textContent = msg;
+            authSuccessBox.classList.remove('hidden');
+        };
+
+        const showApp = () => {
+            authModal?.classList.add('hidden');
+            if (logoutBtn) {
+                logoutBtn.classList.remove('hidden');
+                logoutBtn.classList.add('flex');
+            }
+        };
+
+        authTabLogin?.addEventListener('click', () => {
+            hideAuthError();
+            authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+            if (authTabRegister) authTabRegister.className = 'py-2 rounded-lg text-sm font-semibold text-white/85 hover:bg-white/10 transition';
+            loginForm?.classList.remove('hidden');
+            registerForm?.classList.add('hidden');
+            forgotPasswordForm?.classList.add('hidden');
+        });
+
+        authTabRegister?.addEventListener('click', () => {
+            hideAuthError();
+            authTabRegister.className = 'py-2 rounded-lg text-sm font-semibold bg-white text-indigo-700 shadow-sm transition';
+            if (authTabLogin) authTabLogin.className = 'py-2 rounded-lg text-sm font-semibold text-white/85 hover:bg-white/10 transition';
+            registerForm?.classList.remove('hidden');
+            loginForm?.classList.add('hidden');
+            forgotPasswordForm?.classList.add('hidden');
+        });
+
+        forgotPasswordBtn?.addEventListener('click', () => {
+            hideAuthError();
+            const loginEmailVal = document.getElementById('loginEmail')?.value.trim() || '';
+            const forgotEmailEl = document.getElementById('forgotEmail');
+            if (forgotEmailEl && loginEmailVal) forgotEmailEl.value = loginEmailVal;
+            loginForm?.classList.add('hidden');
+            registerForm?.classList.add('hidden');
+            forgotPasswordForm?.classList.remove('hidden');
+            document.getElementById('forgotLocalNewPassWrap')?.classList.toggle('hidden', Boolean(auth));
+        });
+
+        backToLoginBtn?.addEventListener('click', () => {
+            hideAuthError();
+            forgotPasswordForm?.classList.add('hidden');
+            loginForm?.classList.remove('hidden');
+        });
+
+        const handleLocalPasswordReset = (email, newPass) => {
+            const localUsers = JSON.parse(localStorage.getItem('fullus_local_users') || '[]');
+            const idx = localUsers.findIndex(u => u.email.toLowerCase() === email.toLowerCase());
+            if (idx === -1) {
+                showAuthError('Email tidak ditemukan di daftar akun lokal.');
+                return;
+            }
+            if (!newPass || newPass.length < 6) {
+                document.getElementById('forgotLocalNewPassWrap')?.classList.remove('hidden');
+                showAuthError('Akun ditemukan secara lokal. Masukkan kata sandi baru (minimal 6 karakter) lalu klik ulang tombol.');
+                return;
+            }
+            localUsers[idx].password = newPass;
+            localStorage.setItem('fullus_local_users', JSON.stringify(localUsers));
+            const newPassEl = document.getElementById('forgotNewPassword');
+            if (newPassEl) newPassEl.value = '';
+            showAuthSuccess('Kata sandi akun lokal berhasil diperbarui! Silakan kembali ke halaman Masuk.');
+        };
+
+        forgotPasswordForm?.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            hideAuthError();
+            const email = document.getElementById('forgotEmail')?.value.trim() || '';
+            const newPass = document.getElementById('forgotNewPassword')?.value || '';
+            const btn = document.getElementById('forgotSubmitBtn');
+            if (!email) {
+                showAuthError('Masukkan email yang terdaftar.');
+                return;
+            }
+            if (!auth) {
+                handleLocalPasswordReset(email, newPass);
+                return;
+            }
+            if (btn) { btn.disabled = true; btn.textContent = 'Mengirim...'; }
+            try {
+                await sendPasswordResetEmail(auth, email);
+                showAuthSuccess(`Tautan reset kata sandi telah dikirim ke ${email}. Periksa kotak masuk atau folder spam Anda.`);
+            } catch (err) {
+                const code = err?.code || '';
+                if (code === 'auth/operation-not-allowed') {
+                    handleLocalPasswordReset(email, newPass);
+                } else if (code === 'auth/user-not-found') {
+                    showAuthError('Email tersebut belum terdaftar.');
+                } else if (code === 'auth/invalid-email') {
+                    showAuthError('Format email tidak valid.');
+                } else {
+                    showAuthError('Gagal mengirim email reset kata sandi. Silakan coba lagi.');
+                }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Kirim Reset Kata Sandi'; }
+            }
+        });
+
         const setBadge = (text, ok = true) => {
-            if (!badge) return;
-            badge.textContent = text;
-            badge.className = ok
-                ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/25 text-emerald-100 border border-emerald-300/30'
-                : 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/25 text-amber-100 border border-amber-300/30';
+            if (badge) {
+                badge.textContent = text;
+                badge.className = ok
+                    ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-400/25 text-emerald-100 border border-emerald-300/30'
+                    : 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-400/25 text-amber-100 border border-amber-300/30';
+            }
+            const headerBadge = document.getElementById('headerOnlineBadge');
+            if (headerBadge) {
+                headerBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${ok ? 'bg-emerald-500' : 'bg-amber-500'}"></span>${text}`;
+                headerBadge.className = ok
+                    ? 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 shrink-0'
+                    : 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/60 shrink-0';
+            }
+        };
+
+        const showAuth = () => {
+            authModal?.classList.remove('hidden');
+            if (logoutBtn) {
+                logoutBtn.classList.add('hidden');
+                logoutBtn.classList.remove('flex');
+            }
+            if (typeof unsubscribeCloud === 'function') {
+                unsubscribeCloud();
+                unsubscribeCloud = null;
+            }
+            window.__fullusCloud = null;
+        };
+
+        const bindUserCloud = (user) => {
+            if (!user) {
+                showAuth();
+                return;
+            }
+            showApp();
+            if (uidInput) uidInput.value = user.uid || '-';
+            setBadge('Online', true);
+
+            if (!db) return;
+            const colRef = collection(db, 'artifacts', appId, 'users', user.uid, 'transactions');
+
+            window.__fullusCloud = {
+                saveTx: (tx) => setDoc(doc(colRef, tx.id), tx),
+                deleteTx: (id) => deleteDoc(doc(colRef, id))
+            };
+
+            if (typeof unsubscribeCloud === 'function') {
+                unsubscribeCloud();
+            }
+
+            unsubscribeCloud = onSnapshot(colRef, (snap) => {
+                const cloudList = [];
+                snap.forEach((docSnap) => {
+                    const data = docSnap.data();
+                    if (data) cloudList.push(data);
+                });
+                if (typeof window.__onFullusCloudSync === 'function') {
+                    window.__onFullusCloudSync(cloudList);
+                }
+            }, (err) => {
+                if (err?.code === 'permission-denied') {
+                    console.warn('Cloud sync tidak diizinkan oleh aturan Firestore. Beralih ke Mode Lokal.');
+                    window.__fullusCloud = null;
+                    setBadge('Mode Lokal', false);
+                } else {
+                    console.error('Cloud sync error:', err);
+                    setBadge('Lokal', false);
+                }
+            });
         };
 
         try {
             if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+                appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
                 const firebaseConfig = JSON.parse(__firebase_config);
                 const app = initializeApp(firebaseConfig);
-                const auth = getAuth(app);
-                const db = getFirestore(app);
+                auth = getAuth(app);
+                db = getFirestore(app);
 
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                     await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
                 }
 
-                const user = auth.currentUser;
-                if (user) {
-                    if (uidInput) uidInput.value = user.uid;
-                    setBadge('Online', true);
+                onAuthStateChanged(auth, (user) => {
+                    bindUserCloud(user);
+                });
 
-                    const txCol = collection(db, 'artifacts', appId, 'users', user.uid, 'transactions');
-
-                    window.__fullusCloud = {
-                        saveTx: async (tx) => {
-                            if (!user || !tx || !tx.id) return;
-                            await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'transactions', String(tx.id)), tx);
-                        },
-                        deleteTx: async (id) => {
-                            if (!user || !id) return;
-                            await deleteDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'transactions', String(id)));
+                loginForm?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    hideAuthError();
+                    const email = document.getElementById('loginEmail')?.value.trim() || '';
+                    const pass = document.getElementById('loginPassword')?.value || '';
+                    const btn = document.getElementById('loginSubmitBtn');
+                    if (btn) { btn.disabled = true; btn.textContent = 'Memproses...'; }
+                    try {
+                        await signInWithEmailAndPassword(auth, email, pass);
+                    } catch (err) {
+                        console.warn('Login fallback check:', err?.code);
+                        const code = err?.code || '';
+                        if (code === 'auth/operation-not-allowed') {
+                            // Fallback ke akun lokal jika Email/Password tidak aktif di Firebase
+                            const localUsers = JSON.parse(localStorage.getItem('fullus_local_users') || '[]');
+                            const matched = localUsers.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === pass);
+                            if (matched) {
+                                localStorage.setItem('fullus_active_local_user', JSON.stringify(matched));
+                                try {
+                                    await signInAnonymously(auth);
+                                } catch (_) {
+                                    showApp();
+                                    setBadge('Mode Lokal', false);
+                                }
+                            } else {
+                                showAuthError('Email atau kata sandi salah. Belum punya akun? Silakan Daftar.');
+                            }
+                        } else if (code === 'auth/invalid-email') {
+                            showAuthError('Format email tidak valid.');
+                        } else if (code === 'auth/too-many-requests') {
+                            showAuthError('Terlalu banyak percobaan. Tunggu beberapa saat lalu coba lagi.');
+                        } else {
+                            showAuthError('Email atau kata sandi salah. Silakan coba lagi.');
                         }
-                    };
+                    } finally {
+                        if (btn) { btn.disabled = false; btn.textContent = 'Masuk ke Aplikasi'; }
+                    }
+                });
 
-                    onSnapshot(txCol, (snapshot) => {
-                        const cloudList = [];
-                        snapshot.forEach((docSnap) => {
-                            const data = docSnap.data();
-                            if (data && data.amount > 0) cloudList.push({ ...data, id: docSnap.id });
-                        });
-                        if (typeof window.__onFullusCloudSync === 'function') {
-                            window.__onFullusCloudSync(cloudList);
+                registerForm?.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    hideAuthError();
+                    const name = document.getElementById('registerName')?.value.trim() || '';
+                    const email = document.getElementById('registerEmail')?.value.trim() || '';
+                    const pass = document.getElementById('registerPassword')?.value || '';
+                    const btn = document.getElementById('registerSubmitBtn');
+                    if (pass.length < 6) {
+                        showAuthError('Kata sandi minimal 6 karakter.');
+                        return;
+                    }
+                    if (btn) { btn.disabled = true; btn.textContent = 'Mendaftarkan...'; }
+                    try {
+                        const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                        if (name) {
+                            await updateProfile(cred.user, { displayName: name });
                         }
-                    }, (err) => {
-                        console.error('Cloud sync error:', err);
-                        setBadge('Lokal', false);
-                    });
-                }
+                    } catch (err) {
+                        console.warn('Register fallback check:', err?.code);
+                        const code = err?.code || '';
+                        if (code === 'auth/operation-not-allowed') {
+                            // Fallback ke pendaftaran akun lokal agar tetap bisa daftar & login tanpa error
+                            const localUsers = JSON.parse(localStorage.getItem('fullus_local_users') || '[]');
+                            if (localUsers.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+                                showAuthError('Email ini sudah terdaftar. Silakan pindah ke tab Masuk.');
+                            } else {
+                                const newUser = { name, email, password: pass, createdAt: Date.now() };
+                                localUsers.push(newUser);
+                                localStorage.setItem('fullus_local_users', JSON.stringify(localUsers));
+                                localStorage.setItem('fullus_active_local_user', JSON.stringify(newUser));
+                                try {
+                                    await signInAnonymously(auth);
+                                } catch (_) {
+                                    showApp();
+                                    setBadge('Mode Lokal', false);
+                                }
+                            }
+                        } else if (code === 'auth/email-already-in-use') {
+                            showAuthError('Email ini sudah terdaftar. Silakan pindah ke tab Masuk.');
+                        } else if (code === 'auth/invalid-email') {
+                            showAuthError('Format email tidak valid. Contoh: nama@email.com');
+                        } else if (code === 'auth/weak-password') {
+                            showAuthError('Kata sandi terlalu lemah. Gunakan minimal 6 karakter.');
+                        } else if (code === 'auth/network-request-failed') {
+                            showAuthError('Koneksi internet bermasalah. Periksa jaringan Anda lalu coba lagi.');
+                        } else {
+                            showAuthError(`Gagal mendaftar (${code || 'unknown'}). Anda tetap bisa klik "Lanjutkan sebagai Tamu".`);
+                        }
+                    } finally {
+                        if (btn) { btn.disabled = false; btn.textContent = 'Daftar Sekarang'; }
+                    }
+                });
+
+                guestContinueBtn?.addEventListener('click', async () => {
+                    hideAuthError();
+                    try {
+                        await signInAnonymously(auth);
+                    } catch (err) {
+                        showApp();
+                        setBadge('Mode Lokal', false);
+                    }
+                });
+
+                logoutBtn?.addEventListener('click', async () => {
+                    try {
+                        await signOut(auth);
+                    } catch (err) {
+                        showAuth();
+                    }
+                });
             } else {
                 setBadge('Mode Lokal', false);
+                guestContinueBtn?.addEventListener('click', showApp);
+                loginForm?.addEventListener('submit', (e) => { e.preventDefault(); showApp(); });
+                registerForm?.addEventListener('submit', (e) => { e.preventDefault(); showApp(); });
+                logoutBtn?.addEventListener('click', showAuth);
             }
         } catch (err) {
             console.error('Cloud init error:', err);
             setBadge('Mode Lokal', false);
+            guestContinueBtn?.addEventListener('click', showApp);
+            logoutBtn?.addEventListener('click', showAuth);
         }
     </script>
 
@@ -2940,4 +3376,3 @@
     </script>
 </body>
 </html>
-```
